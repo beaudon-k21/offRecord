@@ -17,7 +17,7 @@ export default async function Page({ searchParams }: PageProps<"/guest">) {
       <p>{invited ? "A friend sent you a group code. Add your name to join." : "No email or password needed."} Your place is saved in this browser only.</p>
       <ActionForm action={playAsGuest} label={invited ? "Join the group" : "Start playing"}>
         <input type="hidden" name="next" value={next} />
-        <Field label="Name your friends know you by" name="name" maxLength={20} autoComplete="nickname" />
+        <Field label="Name your friends know you by" name="name" maxLength={20} />
         <label className="flex min-h-11 items-center gap-3">
           <input type="checkbox" name="adult" required className="size-6 accent-ink" /> I’m 18 or older
         </label>

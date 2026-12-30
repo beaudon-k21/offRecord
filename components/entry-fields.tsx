@@ -22,7 +22,7 @@ export function EntryFields({ category, body }: { category?: string; body?: stri
       </fieldset>
       <label className="grid gap-1.5 font-bold">
         Your entry
-        <textarea name="body" required maxLength={280} rows={6} value={text} onChange={(e) => setText(e.target.value)} className="field" />
+        <textarea name="body" required autoComplete="off" maxLength={280} rows={6} value={text} onChange={(e) => setText(e.target.value)} className="field" />
       </label>
       <p>{280 - text.length} characters left</p>
     </>

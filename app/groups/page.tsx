@@ -37,13 +37,13 @@ export default async function Page() {
         <section className="panel">
           <h2>Join a group</h2>
           <ActionForm action={joinGroup} label="Join group">
-            <Field label="Six-character code" name="code" minLength={6} maxLength={6} autoComplete="off" autoCapitalize="characters" className="field uppercase" />
+            <Field label="Six-character code" name="code" minLength={6} maxLength={6} autoCapitalize="characters" className="field uppercase" />
           </ActionForm>
         </section>
         <section className="panel">
           <h2>Create a group</h2>
           <ActionForm action={createGroup} label="Create group">
-            <Field label="Group name" name="name" maxLength={40} autoComplete="off" />
+            <Field label="Group name" name="name" maxLength={40} />
           </ActionForm>
         </section>
       </div>

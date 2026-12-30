@@ -38,7 +38,7 @@ export default async function Page() {
             name. If you run a group, its longest-standing member takes over.
           </p>
           <ActionForm action={deleteAccount} label={isGuest ? "Delete my guest profile" : "Delete my account"} buttonClass="btn">
-            <Field label="Type DELETE to confirm" name="confirm" autoComplete="off" />
+            <Field label="Type DELETE to confirm" name="confirm" />
           </ActionForm>
         </section>
       </div>

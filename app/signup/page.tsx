@@ -15,7 +15,7 @@ export default async function Page({ searchParams }: PageProps<"/signup">) {
     <Card title="Create an account">
       <ActionForm action={signUp} label="Create account">
         <input type="hidden" name="next" value={next} />
-        <Field label="Name your friends know you by" name="name" maxLength={20} autoComplete="nickname" />
+        <Field label="Name your friends know you by" name="name" maxLength={20} />
         <Field label="Email" name="email" type="email" autoComplete="email" />
         <Field label="Password, at least 8 characters" name="password" type="password" minLength={8} autoComplete="new-password" />
         <label className="flex min-h-11 items-center gap-3">
