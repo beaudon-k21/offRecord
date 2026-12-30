@@ -1,0 +1,137 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { safeNext, siteUrl } from "./site";
+import { createClient, requireUser } from "./supabase/server";
+
+export type FormState = { error?: string; message?: string };
+
+const text = (form: FormData, key: string) => String(form.get(key) ?? "").trim();
+const password = (form: FormData) => String(form.get("password") ?? "");
+const badName = (name: string) => (name.length < 1 || name.length > 20 ? "Use a name of 1 to 20 characters." : null);
+const BUSY = "Something went wrong. Please try again.";
+
+// Our own database messages are written for people. Anything else stays in the log.
+function explain(error: { code?: string; message: string }) {
+  if (error.code === "P0001") return error.message;
+  console.error(error);
+  return BUSY;
+}
+
+export async function signUp(_: FormState, form: FormData): Promise<FormState> {
+  const name = text(form, "name");
+  const bad = badName(name);
+  if (bad) return { error: bad };
+  if (password(form).length < 8) return { error: "Use a password of at least 8 characters." };
+  if (!form.get("adult")) return { error: "Off Record is for people aged 18 and over." };
+  const supabase = await createClient();
+  const { error } = await supabase.auth.signUp({
+    email: text(form, "email"),
+    password: password(form),
+    options: {
+      data: { display_name: name },
+      emailRedirectTo: `${siteUrl()}/auth/confirm?next=${safeNext(form.get("next"))}`,
+    },
+  });
+  if (error) {
+    if (error.code === "over_email_send_rate_limit") return { error: "Too many emails sent. Try again in a while." };
+    if (error.code === "email_address_invalid" || error.code === "validation_failed") return { error: "Check your email address." };
+    if (error.code === "weak_password") return { error: "Choose a stronger password." };
+    console.error(error);
+    return { error: BUSY };
+  }
+  return { message: "Check your email and open the link in it to finish signing up." };
+}
+
+export async function logIn(_: FormState, form: FormData): Promise<FormState> {
+  const supabase = await createClient();
+  const { error } = await supabase.auth.signInWithPassword({ email: text(form, "email"), password: password(form) });
+  if (error?.code === "email_not_confirmed") return { error: "Open the link we emailed you first, then log in." };
+  if (error?.code === "over_request_rate_limit") return { error: "Too many tries. Wait a few minutes." };
+  if (error) return { error: "That email and password don’t match." };
+  redirect(safeNext(form.get("next")));
+}
+
+export async function logOut() {
+  const supabase = await createClient();
+  await supabase.auth.signOut({ scope: "local" });
+  redirect("/");
+}
+
+export async function forgotPassword(_: FormState, form: FormData): Promise<FormState> {
+  const supabase = await createClient();
+  const { error } = await supabase.auth.resetPasswordForEmail(text(form, "email"), {
+    redirectTo: `${siteUrl()}/auth/confirm?next=/auth/new-password`,
+  });
+  if (error) console.error(error);
+  // The same reply either way, so nobody can test which emails have accounts.
+  return { message: "If that email has an account, a link to set a new password is on its way." };
+}
+
+export async function setPassword(_: FormState, form: FormData): Promise<FormState> {
+  if (password(form).length < 8) return { error: "Use a password of at least 8 characters." };
+  const { supabase } = await requireUser();
+  const { error } = await supabase.auth.updateUser({ password: password(form) });
+  if (error?.code === "same_password") return { error: "That is already your password." };
+  if (error?.code === "weak_password") return { error: "Choose a stronger password." };
+  if (error) {
+    console.error(error);
+    return { error: BUSY };
+  }
+  return { message: "Password changed." };
+}
+
+export async function setName(_: FormState, form: FormData): Promise<FormState> {
+  const name = text(form, "name");
+  const bad = badName(name);
+  if (bad) return { error: bad };
+  const { supabase } = await requireUser();
+  const { error } = await supabase.rpc("set_display_name", { new_name: name });
+  if (error) return { error: explain(error) };
+  revalidatePath("/", "layout");
+  return { message: "Name saved." };
+}
+
+export async function deleteAccount(_: FormState, form: FormData): Promise<FormState> {
+  if (text(form, "confirm").toUpperCase() !== "DELETE") return { error: "Type DELETE to confirm." };
+  const { supabase } = await requireUser();
+  const { error } = await supabase.rpc("delete_account");
+  if (error) return { error: explain(error) };
+  await supabase.auth.signOut({ scope: "local" });
+  redirect("/");
+}
+
+export async function createGroup(_: FormState, form: FormData): Promise<FormState> {
+  const name = text(form, "name");
+  if (name.length < 1 || name.length > 40) return { error: "Use a group name of 1 to 40 characters." };
+  const { supabase } = await requireUser();
+  const { data, error } = await supabase.rpc("create_group", { group_name: name });
+  if (error) return { error: explain(error) };
+  redirect(`/groups/${data}`);
+}
+
+export async function joinGroup(_: FormState, form: FormData): Promise<FormState> {
+  const { supabase } = await requireUser();
+  const { data, error } = await supabase.rpc("join_group", { code: text(form, "code") });
+  if (error) return { error: explain(error) };
+  if (!data) return { error: "That code doesn’t match a group. Ask for the latest one." };
+  redirect(`/groups/${data}`);
+}
+
+export async function manageGroup(_: FormState, form: FormData): Promise<FormState> {
+  const { supabase } = await requireUser();
+  const g = text(form, "group");
+  const member = text(form, "member");
+  const what = text(form, "do");
+  const { error } =
+    what === "remove" ? await supabase.rpc("remove_member", { g, member })
+    : what === "admin" ? await supabase.rpc("make_admin", { g, member })
+    : what === "code" ? await supabase.rpc("new_invite_code", { g })
+    : what === "leave" ? await supabase.rpc("leave_group", { g })
+    : { error: { message: `Unknown action: ${what}` } };
+  if (error) return { error: explain(error) };
+  if (what === "leave") redirect("/groups");
+  revalidatePath(`/groups/${g}`);
+  return {};
+}

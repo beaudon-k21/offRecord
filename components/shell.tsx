@@ -1,0 +1,29 @@
+import Link from "next/link";
+import { logOut } from "@/lib/actions";
+
+/** Page frame for signed-in pages. */
+export function Shell({ children }: { children: React.ReactNode }) {
+  return (
+    <>
+      <header className="bg-ink text-white">
+        <nav className="mx-auto flex max-w-5xl items-center gap-5 px-4 [&_:focus-visible]:outline-hi">
+          <Link href="/groups" className="mr-auto flex min-h-14 items-center font-display text-xl font-extrabold">Off Record</Link>
+          <Link href="/account" className="btn-text">Account</Link>
+          <form action={logOut}><button className="btn-text">Log out</button></form>
+        </nav>
+      </header>
+      <main className="mx-auto grid max-w-5xl gap-6 px-4 py-7 sm:py-10">{children}</main>
+    </>
+  );
+}
+
+/** Page frame for the short signed-out forms. */
+export function Card({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <main className="mx-auto grid max-w-md gap-6 px-4 py-8 sm:py-16">
+      <Link href="/" className="btn-text justify-self-start">Off Record</Link>
+      <h1>{title}</h1>
+      {children}
+    </main>
+  );
+}
