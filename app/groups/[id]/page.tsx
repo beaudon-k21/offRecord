@@ -1,78 +1,80 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
-import { ActionForm } from "@/components/action-form";
-import { CopyButton, GroupLive } from "@/components/group-live";
-import { Shell } from "@/components/shell";
-import { manageGroup } from "@/lib/actions";
-import { siteUrl } from "@/lib/site";
-import { requireUser } from "@/lib/supabase/server";
+import Link from "next/link";
+import { PlayForm } from "@/components/play-form";
+import { getGroup, plural, read, type Entry } from "@/lib/group";
 
-export const metadata: Metadata = { title: "Group" };
+export const metadata: Metadata = { title: "Play" };
 
 export default async function Page({ params }: PageProps<"/groups/[id]">) {
   const { id } = await params;
-  const { supabase, userId } = await requireUser();
-  const [{ data: group }, { data: members }] = await Promise.all([
-    supabase.from("groups").select("id, name, invite_code, admin_id").eq("id", id).maybeSingle(),
-    supabase.from("group_members").select("user_id, profiles(display_name)").eq("group_id", id).is("left_at", null)
-      .order("joined_at").overrideTypes<{ user_id: string; profiles: { display_name: string } }[], { merge: false }>(),
+  const { supabase, userId, group, isAdmin } = await getGroup(id);
+  const [mine, count, members, games] = await Promise.all([
+    read<Entry[]>(supabase.rpc("my_entries", { g: id })),
+    read<number>(supabase.rpc("entry_count", { g: id })),
+    read<{ user_id: string; profiles: { display_name: string } }[]>(
+      supabase.from("group_members").select("user_id, profiles(display_name)").eq("group_id", id).is("left_at", null)),
+    read<{ id: string; game_players: { playing: boolean }[] }[]>(
+      supabase.from("games").select("id, game_players(playing)").eq("group_id", id).in("status", ["live", "ready"]).eq("game_players.user_id", userId)),
   ]);
-  if (!group || !members) redirect("/groups");
-  const isAdmin = group.admin_id === userId;
-  const act = (what: string, label: string, member?: string, buttonClass = "btn-text") => (
-    <ActionForm action={manageGroup} label={label} buttonClass={buttonClass}>
-      <input type="hidden" name="group" value={id} />
-      <input type="hidden" name="do" value={what} />
-      {member && <input type="hidden" name="member" value={member} />}
-    </ActionForm>
-  );
+  const game = games[0];
+  const inGame = game?.game_players[0]?.playing;
+  const admin = members.find((m) => m.user_id === group.admin_id)?.profiles.display_name;
+  const own = mine.filter((e) => !e.throwback).length;
+  const needs = [
+    members.length < 4 && `${plural(4 - members.length, "more member")}`,
+    count < 3 && `${plural(3 - count, "more entry", "more entries")}`,
+  ].filter(Boolean).join(" and ");
   return (
-    <Shell>
-      <GroupLive groupId={id} />
-      <h1 className="break-words">{group.name}</h1>
-      <div className="grid items-start gap-6 md:grid-cols-2">
-        <section className="panel">
-          <h2>Invite friends</h2>
-          <p className="font-display text-4xl font-extrabold tracking-widest">{group.invite_code}</p>
-          <div className="flex flex-wrap gap-3">
-            <CopyButton value={`${siteUrl()}/join/${group.invite_code}`} label="Copy invite link" />
-            <CopyButton value={group.invite_code} label="Copy code" />
-          </div>
-          {isAdmin && (
-            <>
-              <p>A new code stops the old code and link from working.</p>
-              {act("code", "Make a new code")}
-            </>
-          )}
-        </section>
-        <section className="panel">
-          <h2>{members.length === 1 ? "1 member" : `${members.length} members`}</h2>
+    <div className="grid items-start gap-6 md:grid-cols-2">
+      <section className="panel">
+        {game ? (
+          <>
+            <h2>A game is on</h2>
+            {inGame ? <Link href={`/games/${game.id}`} className="btn btn-go">Go to the game</Link>
+              : <p>You joined after it started, so you’ll play in the next one.</p>}
+            {isAdmin && !inGame && <PlayForm what="end" id={game.id} label="End the game without a reveal" buttonClass="btn-text" />}
+          </>
+        ) : (
+          <>
+            <h2>{plural(count, "entry", "entries")} in for the next game</h2>
+            <p>Nobody can see who wrote what, or who has written anything yet.</p>
+            {needs ? (
+              <>
+                <p>You need {needs} to play.</p>
+                {members.length < 4 && <Link href={`/groups/${id}/members`} className="btn">Invite friends</Link>}
+              </>
+            ) : isAdmin ? (
+              <details>
+                <summary className="btn btn-go w-full cursor-pointer">Start the game</summary>
+                <div className="mt-4 grid gap-4">
+                  <p>Starting locks every entry. Nobody can edit or delete after that.</p>
+                  <PlayForm what="start" id={id} label="Lock entries and start" />
+                </div>
+              </details>
+            ) : <p>{admin} starts the game when everyone is ready.</p>}
+          </>
+        )}
+      </section>
+      <section className="panel">
+        <h2>Your entries</h2>
+        {game && <p>These are for the next game.</p>}
+        {mine.length > 0 ? (
           <ul className="grid divide-y divide-ink/20">
-            {members.map((m) => (
-              <li key={m.user_id} className="flex flex-wrap items-center justify-between gap-x-4 py-2">
-                <span className="break-words font-bold">
-                  {m.profiles.display_name}
-                  {m.user_id === userId && " (you)"}
+            {mine.map((e) => (
+              <li key={e.id} className="grid gap-1 py-3">
+                <span className="text-mute">{e.throwback ? "Throwback, brought back from a past game" : e.category}</span>
+                <span className="whitespace-pre-line break-words">{e.body}</span>
+                <span className="flex gap-5">
+                  {!e.throwback && <Link href={`/groups/${id}/write?entry=${e.id}`} className="btn-text">Edit</Link>}
+                  <PlayForm what="delete" entry={e.id} label="Delete" buttonClass="btn-text" />
                 </span>
-                {m.user_id === group.admin_id ? <span className="py-2.5">Administrator</span> : isAdmin && (
-                  <details className="text-right">
-                    <summary className="btn-text cursor-pointer">Manage</summary>
-                    {act("admin", `Make ${m.profiles.display_name} administrator`, m.user_id)}
-                    {act("remove", `Remove ${m.profiles.display_name}`, m.user_id)}
-                  </details>
-                )}
               </li>
             ))}
           </ul>
-        </section>
-      </div>
-      <details>
-        <summary className="btn-text cursor-pointer">Leave this group</summary>
-        <div className="panel mt-3 max-w-md">
-          <p>{members.length === 1 ? "You’re the last member, so leaving deletes the group." : isAdmin ? "The longest-standing member becomes administrator." : "You’ll need the current code to come back."}</p>
-          {act("leave", "Leave group", undefined, "btn")}
-        </div>
-      </details>
-    </Shell>
+        ) : <p>You haven’t written one yet.</p>}
+        {own < 3 ? <Link href={`/groups/${id}/write`} className="btn btn-go">Write an entry</Link>
+          : <p>That’s your limit of 3 for this game.</p>}
+      </section>
+    </div>
   );
 }

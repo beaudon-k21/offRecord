@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { CATEGORIES } from "./categories";
 import { safeNext, siteUrl } from "./site";
 import { createClient, requireUser } from "./supabase/server";
 
@@ -134,4 +135,50 @@ export async function manageGroup(_: FormState, form: FormData): Promise<FormSta
   if (what === "leave") redirect("/groups");
   revalidatePath(`/groups/${g}`);
   return {};
+}
+
+export async function saveEntry(_: FormState, form: FormData): Promise<FormState> {
+  const body = text(form, "body").replace(/\r\n/g, "\n");
+  const category = text(form, "category");
+  if (!body) return { error: "Write something first." };
+  if (body.length > 280) return { error: "Keep it to 280 characters." };
+  if (!CATEGORIES.includes(category)) return { error: "Choose what kind of entry it is." };
+  const { supabase } = await requireUser();
+  const g = text(form, "group");
+  const e = text(form, "entry");
+  const { error } = e
+    ? await supabase.rpc("edit_entry", { e, category, body })
+    : await supabase.rpc("submit_entry", { g, category, body });
+  if (error) return { error: explain(error) };
+  redirect(`/groups/${g}`);
+}
+
+export async function play(_: FormState, form: FormData): Promise<FormState> {
+  const { supabase } = await requireUser();
+  const what = text(form, "do");
+  const id = text(form, "id");
+  const e = text(form, "entry");
+  const move = (step: number) => supabase.rpc("move_game", { gm: id, at: Number(form.get("at")), step });
+  const { data, error } =
+    what === "start" ? await supabase.rpc("start_game", { g: id })
+    : what === "next" ? await move(1)
+    : what === "back" ? await move(-1)
+    : what === "skip" ? await supabase.rpc("remove_live_entry", { gm: id, e })
+    : what === "reveal" ? await supabase.rpc("reveal_game", { gm: id })
+    : what === "end" ? await supabase.rpc("end_game", { gm: id })
+    : what === "delete" ? await supabase.rpc("delete_entry", { e })
+    : what === "moderate" ? await supabase.rpc("remove_entry", { e })
+    : what === "bring" ? await supabase.rpc("bring_back", { e })
+    : { data: null, error: { message: `Unknown action: ${what}` } };
+  if (error) return { error: explain(error) };
+  if (what === "start") redirect(`/games/${data}`);
+  revalidatePath("/", "layout");
+  return what === "bring" ? { message: "It’s in the next game." } : {};
+}
+
+export async function guess(entry: string, who: string): Promise<FormState> {
+  const { supabase } = await requireUser();
+  const { error } = await supabase.rpc("guess", { e: entry, who });
+  revalidatePath("/games/[id]", "page");
+  return error ? { error: explain(error) } : {};
 }

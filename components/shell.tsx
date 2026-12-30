@@ -2,7 +2,7 @@ import Link from "next/link";
 import { logOut } from "@/lib/actions";
 
 /** Page frame for signed-in pages. */
-export function Shell({ children }: { children: React.ReactNode }) {
+export function Shell({ children, tabs }: { children: React.ReactNode; tabs?: React.ReactNode }) {
   return (
     <>
       <header className="bg-ink text-white">
@@ -12,6 +12,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           <form action={logOut}><button className="btn-text">Log out</button></form>
         </nav>
       </header>
+      {tabs}
       <main className="mx-auto grid max-w-5xl gap-6 px-4 py-7 sm:py-10">{children}</main>
     </>
   );

@@ -6,7 +6,11 @@ Off Record is a private, interactive social web application designed for groups 
 
 - Accounts: sign-up with email confirmation, log in, password reset, change name, delete account
 - Groups: create, join by code or link, live member list, remove members, hand over the administrator role
-- Database for entries, live games, guesses, the reveal, scores and throwbacks. The screens for these are not built yet.
+- Entries: write, edit and delete before a game; the administrator can remove one without seeing its author
+- Live games: every phone stays on the same entry, guesses are private, and the administrator sets the pace
+- Reveal, points, awards, group rankings, past games and throwbacks
+
+Not built yet: reporting an entry, a privacy page, and real email delivery.
 
 ## How authors stay hidden
 
