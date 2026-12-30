@@ -42,5 +42,7 @@ the app and opens it. It needs a filled-in `.env.local`.
 
 `npm run practice` adds three pretend friends to your group, so one person can try a full game.
 
+Vercel builds the live site from `main`. It runs in London, next to the database, and reads `.env.production`.
+
 To run the tests, set `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` and `SUPABASE_DB_URL` to the values printed by
 `npx supabase status`, then run `npm test`. The tests refuse to run against anything but a local Supabase.

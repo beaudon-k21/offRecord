@@ -48,24 +48,10 @@ export async function signUp(_: FormState, form: FormData): Promise<FormState> {
   return { message: "Check your email and open the link in it to finish signing up." };
 }
 
-export async function playAsGuest(_: FormState, form: FormData): Promise<FormState> {
-  const name = text(form, "name");
-  const bad = badName(name);
-  if (bad) return { error: bad };
-  if (!form.get("adult")) return { error: "Off Record is for people aged 18 and over." };
+/** Takes a guest who has just signed in to the group they were invited to, or to their groups. */
+export async function enterAsGuest(_: FormState, form: FormData): Promise<FormState> {
   const next = safeNext(form.get("next"));
-  const supabase = await createClient();
-  // Already signed in, for example in another tab: keep that account.
-  const { data } = await supabase.auth.getClaims();
-  if (!data?.claims) {
-    const { error } = await supabase.auth.signInAnonymously({ options: { data: { display_name: name } } });
-    if (error?.code === "anonymous_provider_disabled") return { error: "Guest play is switched off for this site." };
-    if (error?.code === "over_request_rate_limit") return { error: "Too many guests joined from here. Try again in a while." };
-    if (error) {
-      console.error(error);
-      return { error: BUSY };
-    }
-  }
+  const { supabase } = await requireUser();
   const code = /^\/join\/(\w{6})$/.exec(next)?.[1];
   if (code) {
     const { data: group } = await supabase.rpc("join_group", { code });
