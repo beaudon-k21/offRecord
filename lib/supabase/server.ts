@@ -23,5 +23,5 @@ export async function requireUser() {
   const supabase = await createClient();
   const { data } = await supabase.auth.getClaims();
   if (!data?.claims) redirect("/login");
-  return { supabase, userId: data.claims.sub, email: data.claims.email as string };
+  return { supabase, userId: data.claims.sub, email: data.claims.email as string, isGuest: data.claims.is_anonymous === true };
 }

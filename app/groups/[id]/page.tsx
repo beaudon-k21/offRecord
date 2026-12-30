@@ -21,7 +21,7 @@ export default async function Page({ params }: PageProps<"/groups/[id]">) {
   const admin = members.find((m) => m.user_id === group.admin_id)?.profiles.display_name;
   const own = mine.filter((e) => !e.throwback).length;
   const needs = [
-    members.length < 4 && `${plural(4 - members.length, "more member")}`,
+    members.length < 3 && `${plural(3 - members.length, "more member")}`,
     count < 3 && `${plural(3 - count, "more entry", "more entries")}`,
   ].filter(Boolean).join(" and ");
   return (
@@ -41,7 +41,7 @@ export default async function Page({ params }: PageProps<"/groups/[id]">) {
             {needs ? (
               <>
                 <p>You need {needs} to play.</p>
-                {members.length < 4 && <Link href={`/groups/${id}/members`} className="btn">Invite friends</Link>}
+                {members.length < 3 && <Link href={`/groups/${id}/members`} className="btn">Invite friends</Link>}
               </>
             ) : isAdmin ? (
               <details>

@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-const OPEN = /^\/($|login$|signup$|forgot$|auth\/confirm$)/;
+const OPEN = /^\/($|login$|signup$|guest$|forgot$|auth\/confirm$)/;
 
 // Refreshes the session on every request and sends signed-out visitors to log
 // in. Pages still check for themselves, and the database checks again.
@@ -22,7 +22,8 @@ export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   if (!data?.claims && !OPEN.test(pathname)) {
     const url = request.nextUrl.clone();
-    url.pathname = "/login";
+    // Someone opening an invite can start playing with just a name.
+    url.pathname = pathname.startsWith("/join/") ? "/guest" : "/login";
     url.search = new URLSearchParams({ next: pathname }).toString();
     return NextResponse.redirect(url);
   }

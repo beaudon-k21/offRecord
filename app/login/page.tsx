@@ -25,6 +25,7 @@ export default async function Page({ searchParams }: PageProps<"/login">) {
       </ActionForm>
       <div className="flex flex-wrap gap-x-5">
         <Link href={`/signup?next=${next}`} className="btn-text">Create an account</Link>
+        <Link href={`/guest?next=${next}`} className="btn-text">Play as a guest</Link>
         <Link href="/forgot" className="btn-text">Forgot password</Link>
       </div>
     </Card>

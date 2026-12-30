@@ -12,7 +12,8 @@ export default async function Home() {
         <h1>Off Record</h1>
         <p className="text-lg">Your friends confess anonymously. You all argue about who wrote it. Then the names come out.</p>
         <div className="grid gap-3">
-          <Link href="/signup" className="btn btn-go">Create an account</Link>
+          <Link href="/guest" className="btn btn-go">Play as a guest</Link>
+          <Link href="/signup" className="btn">Create an account</Link>
           <Link href="/login" className="btn">Log in</Link>
         </div>
       </div>

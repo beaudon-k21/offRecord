@@ -1,15 +1,18 @@
 import Link from "next/link";
 import { logOut } from "@/lib/actions";
+import { requireUser } from "@/lib/supabase/server";
 
 /** Page frame for signed-in pages. */
-export function Shell({ children, tabs }: { children: React.ReactNode; tabs?: React.ReactNode }) {
+export async function Shell({ children, tabs }: { children: React.ReactNode; tabs?: React.ReactNode }) {
+  const { isGuest } = await requireUser();
   return (
     <>
       <header className="bg-ink text-white">
         <nav className="mx-auto flex max-w-5xl items-center gap-5 px-4 [&_:focus-visible]:outline-hi">
           <Link href="/groups" className="mr-auto flex min-h-14 items-center font-display text-xl font-extrabold">Off Record</Link>
           <Link href="/account" className="btn-text">Account</Link>
-          <form action={logOut}><button className="btn-text">Log out</button></form>
+          {/* Guests can't log back in, so leaving is on the Account page with a warning. */}
+          {!isGuest && <form action={logOut}><button className="btn-text">Log out</button></form>}
         </nav>
       </header>
       {tabs}

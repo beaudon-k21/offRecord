@@ -130,6 +130,34 @@ test("a full game hides authors from everyone, admin included, until the reveal"
   expect(await call(dan, "entry_count", { g })).toBe(1);
 });
 
+test("three guests can play, and authors stay hidden from them too", async () => {
+  const guests = await Promise.all(["Gia", "Hal", "Ivy"].map(async (name) => {
+    const api = createClient(url, key, { auth: { persistSession: false } });
+    const { data, error } = await api.auth.signInAnonymously({ options: { data: { display_name: name } } });
+    if (error) throw error;
+    return { id: data.user!.id, name, api };
+  }));
+  const [gia, hal, ivy] = guests;
+  const g = await call<string>(gia, "create_group", { group_name: "Guests" });
+  const [{ invite_code: code }] = await ok<{ invite_code: string }[]>(gia.api.from("groups").select("invite_code"));
+  await call(hal, "join_group", { code });
+  for (const m of [gia, hal, hal]) await add(m, g, "by " + m.name);
+  await expect(call(gia, "start_game", { g })).rejects.toThrow(/at least 3 members/);
+  await call(ivy, "join_group", { code });
+  expect(await ok(ivy.api.from("profiles").select("display_name").order("display_name"))).toEqual(guests.map((m) => ({ display_name: m.name })));
+  const gm = await call<string>(gia, "start_game", { g });
+  for (const m of guests) {
+    expect((await m.api.schema("private").from("entry_authors").select("*")).error).toBeTruthy();
+    expect(JSON.stringify(await call(m, "game_state", { gm }))).not.toMatch(new RegExp(guests.map((x) => x.id).join("|")));
+    await expect(call(m, "game_results", { gm })).rejects.toThrow(/reveal hasn't started/);
+  }
+  await expect(call(hal, "pending_entries", { g })).rejects.toThrow(/Only the administrator/);
+  for (let at = 1; at <= 3; at++) await call(gia, "move_game", { gm, at, step: 1 });
+  await call(gia, "reveal_game", { gm });
+  const names = Object.fromEntries(guests.map((m) => [m.id, "by " + m.name]));
+  for (const r of await call<{ body: string; author: string }[]>(ivy, "game_results", { gm })) expect(names[r.author]).toBe(r.body);
+});
+
 test("a game that ends early never gives up its authors", async () => {
   const { g, members } = await newGroup(["Ana", "Ben", "Cat", "Dan"]);
   for (const m of members.slice(0, 3)) await add(m, g, "by " + m.name);

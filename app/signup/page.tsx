@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ActionForm } from "@/components/action-form";
 import { Field } from "@/components/field";
+import { PrivacyNote } from "@/components/privacy-note";
 import { Card } from "@/components/shell";
 import { signUp } from "@/lib/actions";
 import { safeNext } from "@/lib/site";
@@ -21,10 +22,7 @@ export default async function Page({ searchParams }: PageProps<"/signup">) {
           <input type="checkbox" name="adult" required className="size-6 accent-ink" /> I’m 18 or older
         </label>
       </ActionForm>
-      <p className="rounded-2xl bg-soft p-4">
-        No player or group administrator can see who wrote an entry before the reveal. The person who runs this site’s
-        database could look it up, so don’t share anything that would cause real harm.
-      </p>
+      <PrivacyNote />
       <p>Already have an account? <Link href={`/login?next=${next}`} className="btn-text">Log in</Link></p>
     </Card>
   );
