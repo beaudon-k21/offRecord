@@ -34,5 +34,10 @@ npm run dev
 
 Emails sent locally show up at http://127.0.0.1:54324.
 
+On Windows, `start-windows.cmd` does all of this except the database: it fetches Node.js into this folder, installs
+the app and opens it. It needs a filled-in `.env.local`.
+
+`npm run practice` adds three pretend friends to your group, so one person can try a full game.
+
 To run the tests, set `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` and `SUPABASE_DB_URL` to the values printed by
 `npx supabase status`, then run `npm test`. The tests refuse to run against anything but a local Supabase.
