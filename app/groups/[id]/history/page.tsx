@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LocalDate } from "@/components/local-date";
+import { Doodle } from "@/components/doodle";
 import { getGroup, read } from "@/lib/group";
 
 export const metadata: Metadata = { title: "History" };
@@ -13,7 +14,10 @@ export default async function Page({ params }: PageProps<"/groups/[id]/history">
       .eq("game_players.user_id", userId).eq("game_players.playing", true).in("status", ["revealed", "ended"]).order("number", { ascending: false }));
   return (
     <section className="grid gap-4">
-      <h2>Past games</h2>
+      <div className="flex items-end justify-between gap-4">
+        <h2>Past games</h2>
+        <Doodle art="spiral" className="w-10" />
+      </div>
       {games.length ? (
         <ul className="grid gap-4 md:grid-cols-2">
           {games.map((g) => (

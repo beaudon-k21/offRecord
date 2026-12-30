@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ActionForm } from "@/components/action-form";
+import { Doodle } from "@/components/doodle";
 import { Field } from "@/components/field";
 import { Shell } from "@/components/shell";
 import { createGroup, joinGroup } from "@/lib/actions";
@@ -14,7 +15,10 @@ export default async function Page() {
   if (error) throw new Error(error.message);
   return (
     <Shell>
-      <h1>Your groups</h1>
+      <div className="flex items-end justify-between gap-4">
+        <h1>Your groups</h1>
+        <Doodle art="bubble" className="w-18 -rotate-6" />
+      </div>
       {groups.length ? (
         <ul className="grid gap-4 md:grid-cols-2">
           {groups.map((g) => (

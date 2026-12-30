@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Doodle } from "@/components/doodle";
 import { logOut } from "@/lib/actions";
 import { requireUser } from "@/lib/supabase/server";
 
@@ -25,7 +26,10 @@ export async function Shell({ children, tabs }: { children: React.ReactNode; tab
 export function Card({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <main className="mx-auto grid max-w-md gap-6 px-4 py-8 sm:py-16">
-      <Link href="/" className="btn-text justify-self-start">Off Record</Link>
+      <div className="flex items-center justify-between">
+        <Link href="/" className="btn-text">Off Record</Link>
+        <Doodle art="disguise" className="w-20 rotate-9" />
+      </div>
       <h1>{title}</h1>
       {children}
     </main>

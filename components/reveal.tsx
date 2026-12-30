@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Doodle } from "./doodle";
 import { PlayForm } from "./play-form";
 import { Slip } from "./slip";
 
@@ -18,11 +19,14 @@ export function Reveal({ rows, shown, children }: { rows: Row[]; shown: boolean;
         {rows.map((r) => (
           <Slip key={r.id} category={r.category} body={r.body} small>
             Written by
-            <button type="button" disabled={isOpen(r.id)} onClick={() => setOpen((o) => ({ ...o, [r.id]: true }))}
-              className={`relative inline-flex min-h-11 min-w-34 items-center overflow-hidden rounded-xs bg-hi px-3 text-left font-bold ${isOpen(r.id) ? "cursor-default" : ""}`}>
+            <span className="relative mt-3 max-w-full">
+              <button type="button" disabled={isOpen(r.id)} onClick={() => setOpen((o) => ({ ...o, [r.id]: true }))}
+              className={`relative inline-flex min-h-13 min-w-34 max-w-full wrap-anywhere items-center overflow-hidden rounded-xs bg-hi px-3 text-left font-display text-3xl font-extrabold leading-tight ${isOpen(r.id) ? "cursor-default" : ""}`}>
               {isOpen(r.id) ? r.author ?? "Deleted account" : <span className="sr-only">Uncover the author</span>}
               <span aria-hidden className={`absolute inset-0 origin-right bg-ink transition-transform duration-500 motion-reduce:transition-none ${isOpen(r.id) ? "scale-x-0" : ""}`} />
             </button>
+              {isOpen(r.id) && r.author && <Doodle art="crown" className="absolute -top-4.5 -right-3.5 w-10 rotate-12" />}
+            </span>
             {isOpen(r.id) && (
               <p className="basis-full">
                 {r.hit && <span className="mr-1.5 rounded-xs bg-hi px-2 py-0.5 font-bold">You got it</span>}{r.line}

@@ -14,7 +14,7 @@ export function GuessPicker({ entry, players, picked }: Props) {
       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-2">
         {players.map((p) => (
           <button key={p.id} type="button" aria-pressed={choice === p.id}
-            className="btn min-w-0 justify-start bg-soft text-left aria-pressed:bg-hi"
+            className="btn min-w-0 rounded! bg-soft text-lg aria-pressed:bg-hi"
             onClick={() => start(async () => {
               choose(p.id);
               const result = await guess(entry, p.id).catch(() => ({ error: "No connection. Tap again." }));

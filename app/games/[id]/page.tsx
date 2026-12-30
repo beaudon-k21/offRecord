@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { Doodle } from "@/components/doodle";
 import { GroupLive } from "@/components/group-live";
 import { GuessPicker } from "@/components/guess-picker";
 import { PlayForm } from "@/components/play-form";
@@ -64,7 +65,13 @@ export default async function Page({ params, searchParams }: PageProps<"/games/[
             </section>
           ) : (
             <section className="grid gap-3">
-              <h2>Who wrote it?</h2>
+              <div className="flex items-end justify-between">
+                <h2>Who wrote it?</h2>
+                <div className="flex items-end gap-5">
+                  <Doodle art="bubble" className="w-16 -rotate-6" />
+                  <Doodle art="question" className="w-9 rotate-14" />
+                </div>
+              </div>
               <GuessPicker key={e.id} entry={e.id} players={picks} picked={e.my_guess} />
             </section>
           )}
@@ -85,7 +92,10 @@ export default async function Page({ params, searchParams }: PageProps<"/games/[
   } else if (s.status === "ready") {
     body = (
       <div className="grid max-w-xl gap-5">
-        <h1>All guesses are in</h1>
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <h1>All guesses are in</h1>
+          <Doodle art="zip" className="w-28 -rotate-8" />
+        </div>
         <p>{plural(s.total, "entry", "entries")}, and every author is still hidden.</p>
         {isAdmin ? (
           <section className="panel">
@@ -127,7 +137,14 @@ export default async function Page({ params, searchParams }: PageProps<"/games/[
         <>
           <h1>{show ? `Game ${s.number}` : "The reveal"}</h1>
           <Reveal rows={rows} shown={!!show}>
-            <h2 className="text-3xl!">{win.top ? `${win.who} ${win.who.includes(" and ") ? "win" : "wins"}` : "Nobody scored"}</h2>
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <h2 className="text-3xl!">{win.top ? `${win.who} ${win.who.includes(" and ") ? "win" : "wins"}` : "Nobody scored"}</h2>
+              <div className="flex items-end gap-5">
+                <Doodle art="cup" className="w-14 -rotate-10" />
+                <Doodle art="heart" className="mb-9 w-9 rotate-8" />
+                <Doodle art="star" className="w-13 -rotate-12" />
+              </div>
+            </div>
             <div className="grid items-start gap-6 md:grid-cols-2">
               <section className="panel"><h2>Points</h2><Ranks scores={scores} names={names} me={userId} /></section>
               <section className="panel">

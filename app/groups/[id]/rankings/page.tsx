@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Ranks } from "@/components/ranks";
+import { Doodle } from "@/components/doodle";
 import { getGroup, read, type Score } from "@/lib/group";
 
 export const metadata: Metadata = { title: "Rankings" };
@@ -16,7 +17,10 @@ export default async function Page({ params }: PageProps<"/groups/[id]/rankings"
   return (
     <div className="grid items-start gap-6 md:grid-cols-2">
       <section className="panel">
+        <div className="flex items-end justify-between gap-4">
         <h2>All games</h2>
+        <Doodle art="crown" className="w-14 rotate-10" />
+      </div>
         {scores.length ? <Ranks scores={scores} names={names} me={userId} /> : <p>Rankings appear after your first reveal.</p>}
       </section>
       <section className="grid gap-3">

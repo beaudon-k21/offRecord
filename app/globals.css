@@ -1,19 +1,20 @@
 @import "tailwindcss";
 
 @theme {
-  --color-pink: #ff93ba;
-  --color-deep: #f5709f;
-  --color-ink: #1d0c16;
-  --color-soft: #ffe3ed;
-  --color-mute: #6a4a5a;
-  --color-hi: #eaff3d;
+  --color-grape: #b99cff;
+  --color-deep: #8a63ee;
+  --color-ink: #1d0f38;
+  --color-soft: #e9deff;
+  --color-mute: #57487a;
+  --color-hi: #ffe14d;
+  --color-pop: #ff7a59;
   --font-sans: var(--font-figtree), system-ui, sans-serif;
   --font-display: var(--font-gabarito), var(--font-figtree), sans-serif;
 }
 
 @layer base {
   html { color-scheme: light; }
-  body { @apply bg-pink text-ink font-sans; }
+  body { @apply bg-grape text-ink font-sans; }
   h1, h2 { @apply font-display font-extrabold leading-[1.08] text-balance; }
   h1 { @apply text-4xl sm:text-5xl; }
   h2 { @apply text-2xl; }
