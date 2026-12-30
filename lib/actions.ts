@@ -27,7 +27,7 @@ export async function signUp(_: FormState, form: FormData): Promise<FormState> {
   if (password(form).length < 8) return { error: "Use a password of at least 8 characters." };
   if (!form.get("adult")) return { error: "Off Record is for people aged 18 and over." };
   const supabase = await createClient();
-  const { error } = await supabase.auth.signUp({
+  const { data, error } = await supabase.auth.signUp({
     email: text(form, "email"),
     password: password(form),
     options: {
@@ -39,9 +39,12 @@ export async function signUp(_: FormState, form: FormData): Promise<FormState> {
     if (error.code === "over_email_send_rate_limit") return { error: "Too many emails sent. Try again in a while." };
     if (error.code === "email_address_invalid" || error.code === "validation_failed") return { error: "Check your email address." };
     if (error.code === "weak_password") return { error: "Choose a stronger password." };
+    if (error.code === "user_already_exists") return { error: "That email already has an account. Log in instead." };
     console.error(error);
     return { error: BUSY };
   }
+  // With email confirmation switched off in Supabase, they are already signed in.
+  if (data.session) redirect(safeNext(form.get("next")));
   return { message: "Check your email and open the link in it to finish signing up." };
 }
 
