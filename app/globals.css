@@ -1,0 +1,32 @@
+@import "tailwindcss";
+
+@theme {
+  --color-grape: #b99cff;
+  --color-deep: #8a63ee;
+  --color-ink: #1d0f38;
+  --color-soft: #e9deff;
+  --color-mute: #57487a;
+  --color-hi: #ffe14d;
+  --color-pop: #ff7a59;
+  --font-sans: var(--font-figtree), system-ui, sans-serif;
+  --font-display: var(--font-gabarito), var(--font-figtree), sans-serif;
+}
+
+@layer base {
+  html { color-scheme: light; }
+  body { @apply bg-grape text-ink font-sans; }
+  h1, h2 { @apply font-display font-extrabold leading-[1.08] text-balance; }
+  h1 { @apply text-4xl sm:text-5xl; }
+  h2 { @apply text-2xl; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--color-ink); outline-offset: 3px; }
+}
+
+@layer components {
+  .btn { @apply inline-flex min-h-12 items-center justify-center rounded-2xl border-2 border-ink px-5 py-2 text-center font-bold disabled:opacity-50; }
+  .btn-go { @apply bg-ink text-white; }
+  .btn-text { @apply inline-flex min-h-11 items-center px-1 font-bold underline underline-offset-4 disabled:opacity-50; }
+  .field { @apply min-h-12 w-full rounded-xl border-2 border-ink bg-white px-4 py-2 text-[17px] font-normal; }
+  .panel { @apply grid gap-4 rounded-2xl bg-soft p-5; }
+  .slip { @apply grid gap-5 rounded bg-white p-6 shadow-[6px_7px_0_var(--color-deep)] sm:p-9; }
+}
