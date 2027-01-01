@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { ActionForm } from "@/components/action-form";
 import { Field } from "@/components/field";
+import { PasswordField } from "@/components/password-field";
 import { Shell } from "@/components/shell";
 import { deleteAccount, setName, setPassword } from "@/lib/actions";
 import { requireUser } from "@/lib/supabase/server";
@@ -27,7 +28,7 @@ export default async function Page() {
           <section className="panel">
             <h2>Password</h2>
             <ActionForm action={setPassword} label="Change password">
-              <Field label="New password, at least 8 characters" name="password" type="password" minLength={8} autoComplete="new-password" />
+              <PasswordField label="New password, at least 8 characters" minLength={8} autoComplete="new-password" />
             </ActionForm>
           </section>
         )}

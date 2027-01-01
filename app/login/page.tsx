@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ActionForm } from "@/components/action-form";
 import { Field } from "@/components/field";
+import { PasswordField } from "@/components/password-field";
 import { Card } from "@/components/shell";
 import { logIn } from "@/lib/actions";
 import { safeNext } from "@/lib/site";
@@ -21,7 +22,7 @@ export default async function Page({ searchParams }: PageProps<"/login">) {
       <ActionForm action={logIn} label="Log in">
         <input type="hidden" name="next" value={next} />
         <Field label="Email" name="email" type="email" autoComplete="email" />
-        <Field label="Password" name="password" type="password" autoComplete="current-password" />
+        <PasswordField label="Password" autoComplete="current-password" />
       </ActionForm>
       <div className="flex flex-wrap gap-x-5">
         <Link href={`/signup?next=${next}`} className="btn-text">Create an account</Link>
